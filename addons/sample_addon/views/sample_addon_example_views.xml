@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- EXAMPLE VIEWS — delete together with the example model. -->
+    <record id="view_sample_addon_example_list" model="ir.ui.view">
+        <field name="name">sample.addon.example.list</field>
+        <field name="model">sample.addon.example</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="note"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_sample_addon_example_form" model="ir.ui.view">
+        <field name="name">sample.addon.example.form</field>
+        <field name="model">sample.addon.example</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="active"/>
+                        <field name="note"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_sample_addon_example" model="ir.actions.act_window">
+        <field name="name">Sample Addon Examples</field>
+        <field name="res_model">sample.addon.example</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_sample_addon_root" name="Sample Addon"/>
+    <menuitem id="menu_sample_addon_example"
+              parent="menu_sample_addon_root"
+              action="action_sample_addon_example"/>
+</odoo>

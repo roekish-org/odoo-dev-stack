@@ -1,0 +1,43 @@
+name: CI
+
+# Runs on every push and PR. Two gates:
+#   1. lint   — Ruff check + format on the addons and scripts.
+#   2. smoke  — install (and test) every custom module against the Dockerised
+#               Odoo 18 stack; fails if any module does not install or a test
+#               fails. This is what proves `docker compose up` reaches a working
+#               Odoo on a fresh clone.
+on:
+  push:
+  pull_request:
+
+# Cancel superseded runs on the same ref to save CI minutes.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint (ruff)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install ruff (pinned)
+        run: pip install "ruff==0.15.16"
+      - name: Ruff check
+        run: ruff check addons scripts
+      - name: Ruff format check
+        run: ruff format --check addons scripts
+
+  smoke:
+    name: Module install/upgrade smoke
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # ubuntu-latest ships Docker + the compose plugin, which is all we need —
+      # ci_smoke.sh brings up the same stack defined in docker-compose.yml.
+      - name: Run install/test smoke
+        run: bash scripts/ci_smoke.sh

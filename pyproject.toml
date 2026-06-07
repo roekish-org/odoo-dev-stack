@@ -1,0 +1,34 @@
+# Python tooling configuration for custom Odoo addons in this stack.
+#
+# Ruff is the single linter + formatter (fast, zero-config to install, replaces
+# flake8/isort/black). Config is tuned for Odoo idioms — see the per-file
+# ignores below.
+#
+# Run locally:   ruff check addons scripts   &&   ruff format --check addons scripts
+# Auto-fix:      ruff check --fix addons scripts   &&   ruff format addons scripts
+
+[tool.ruff]
+# Odoo 18 runs on Python 3.10+; target the floor so we don't use newer syntax
+# that the runtime image might not support.
+target-version = "py310"
+line-length = 99
+extend-exclude = [".git", "__pycache__"]
+
+[tool.ruff.lint]
+# E/W pycodestyle, F pyflakes, I isort, UP pyupgrade, B bugbear, C4 comprehensions.
+select = ["E", "W", "F", "I", "UP", "B", "C4"]
+
+[tool.ruff.lint.per-file-ignores]
+# Odoo __init__.py files do `from . import models` purely for the import side
+# effect (registering models) — not "unused imports".
+"**/__init__.py" = ["F401"]
+# An Odoo manifest is a bare dict literal as the only statement in the file;
+# that is the required format, not a useless expression.
+"**/__manifest__.py" = ["B018", "E501"]
+
+[tool.ruff.lint.isort]
+# Treat odoo and odoo.addons as first-party so imports group sensibly.
+known-first-party = ["odoo"]
+
+[tool.ruff.format]
+quote-style = "double"
